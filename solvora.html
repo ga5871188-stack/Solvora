@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solvora - Tech E-Commerce</title>
+<style>
+/* General Reset */
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+body { background:#f5f5f5; color:#333; }
+
+/* Header */
+header {
+  background:#0d1117; color:#fff; padding:1rem 2rem;
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
+}
+header .logo { font-size:1.8rem; font-weight:bold; display:flex; align-items:center; }
+header .logo span { width:40px; height:40px; background:linear-gradient(45deg,#00c6ff,#0072ff); border-radius:50%; margin-right:0.5rem; }
+header nav { display:flex; flex-wrap:wrap; }
+header nav a { color:#fff; text-decoration:none; margin-left:1.5rem; font-weight:500; transition:0.3s; }
+header nav a:hover { color:#00c6ff; }
+
+/* Search Bar */
+.search-bar { margin-top:0.5rem; flex:1; display:flex; }
+.search-bar input { flex:1; padding:0.5rem 1rem; border-radius:30px 0 0 30px; border:none; outline:none; }
+.search-bar button { padding:0.5rem 1rem; border:none; border-radius:0 30px 30px 0; background:#00c6ff; color:#fff; cursor:pointer; transition:0.3s; }
+.search-bar button:hover { background:#0072ff; }
+
+/* Hero Section */
+.hero { background:linear-gradient(135deg,#0072ff,#00c6ff); color:#fff; padding:4rem 2rem; text-align:center; }
+.hero h1 { font-size:3rem; margin-bottom:1rem; }
+.hero p { font-size:1.2rem; margin-bottom:2rem; }
+.hero button { padding:0.8rem 2rem; font-size:1rem; font-weight:bold; border:none; border-radius:30px; cursor:pointer; background:#fff; color:#0072ff; transition:0.3s; }
+.hero button:hover { transform:scale(1.05); }
+
+/* Filters */
+.filters { display:flex; justify-content:center; margin:2rem 0; gap:1rem; flex-wrap:wrap; }
+.filters button { padding:0.5rem 1rem; border:none; border-radius:20px; background:#0072ff; color:#fff; cursor:pointer; transition:0.3s; }
+.filters button:hover { transform:scale(1.05); }
+.filters button.active { background:#00c6ff; }
+
+/* Product Grid */
+.products { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1.5rem; padding:2rem; }
+.product-card { background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 4px 8px rgba(0,0,0,0.1); transition:0.3s; display:flex; flex-direction:column; }
+.product-card:hover { transform:translateY(-5px); }
+.product-card img { width:100%; height:200px; object-fit:cover; }
+.product-card .info { padding:1rem; flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+.product-card .info h3 { font-size:1.1rem; margin-bottom:0.5rem; }
+.product-card .info p { font-size:0.9rem; margin-bottom:1rem; color:#555; }
+.product-card .info button { padding:0.5rem 1rem; border:none; border-radius:20px; background:#0072ff; color:#fff; cursor:pointer; transition:0.3s; }
+.product-card .info button:hover { transform:scale(1.05); }
+
+/* Cart Sidebar */
+#cart { position:fixed; top:0; right:-350px; width:300px; height:100%; background:#fff; box-shadow:-2px 0 10px rgba(0,0,0,0.2); transition:0.3s; padding:1rem; z-index:100; overflow-y:auto; }
+#cart.active { right:0; }
+#cart h2 { margin-bottom:1rem; }
+.cart-item { display:flex; justify-content:space-between; margin-bottom:1rem; }
+.cart-item button { background:red; color:#fff; border:none; border-radius:5px; padding:2px 6px; cursor:pointer; }
+
+/* Footer */
+footer { background:#0d1117; color:#fff; padding:2rem; text-align:center; }
+footer a { color:#00c6ff; text-decoration:none; margin:0 0.5rem; }
+footer a:hover { text-decoration:underline; }
+
+/* Responsive */
+@media(max-width:768px){
+  header { flex-direction:column; align-items:flex-start; }
+  header nav { margin-top:0.5rem; }
+  .hero h1 { font-size:2rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo"><span></span>Solvora</div>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#">Categories</a>
+    <a href="#">Deals</a>
+    <a href="#" id="cartBtn">Cart 🛒</a>
+    <a href="#">Profile</a>
+  </nav>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search products...">
+    <button onclick="searchProducts()">Search</button>
+  </div>
+</header>
+
+<!-- Hero Section -->
+<section class="hero">
+  <h1>Welcome to Solvora</h1>
+  <p>Your ultimate tech-inspired e-commerce experience</p>
+  <button onclick="scrollToProducts()">Shop Now</button>
+</section>
+
+<!-- Filters -->
+<div class="filters">
+  <button class="active" onclick="filterCategory('all')">All</button>
+  <button onclick="filterCategory('smartphone')">Smartphones</button>
+  <button onclick="filterCategory('laptop')">Laptops</button>
+  <button onclick="filterCategory('accessories')">Accessories</button>
+</div>
+
+<!-- Product Grid -->
+<section class="products" id="productGrid"></section>
+
+<!-- Cart Sidebar -->
+<div id="cart">
+  <h2>Shopping Cart</h2>
+  <div id="cartItems"></div>
+  <h3>Total: $<span id="totalAmount">0</span></h3>
+</div>
+
+<!-- Footer -->
+<footer>
+  <p>&copy; 2025 Solvora. All Rights Reserved.</p>
+  <p>
+    <a href="#">About</a> | 
+    <a href="#">Contact</a> | 
+    <a href="#">Privacy Policy</a> | 
+    <a href="#">Terms of Service</a>
+  </p>
+</footer>
+
+<script>
+// Products Array
+const products = [
+  {id:1,name:"Smartphone X",category:"smartphone",price:799,img:"https://source.unsplash.com/300x200/?smartphone"},
+  {id:2,name:"Ultra Laptop",category:"laptop",price:1299,img:"https://source.unsplash.com/300x200/?laptop"},
+  {id:3,name:"Wireless Headphones",category:"accessories",price:199,img:"https://source.unsplash.com/300x200/?headphones"},
+  {id:4,name:"Smartwatch Pro",category:"accessories",price:299,img:"https://source.unsplash.com/300x200/?smartwatch"},
+  {id:5,name:"Gaming Laptop",category:"laptop",price:1499,img:"https://source.unsplash.com/300x200/?gaming,laptop"},
+  {id:6,name:"Phone Case",category:"accessories",price:29,img:"https://source.unsplash.com/300x200/?phone,case"}
+];
+
+// Load Products
+const productGrid = document.getElementById('productGrid');
+const cartItems = document.getElementById('cartItems');
+let cart = [];
+
+function loadProducts(list){
+  productGrid.innerHTML = '';
+  list.forEach(p=>{
+    const div = document.createElement('div');
+    div.className = 'product-card';
+    div.innerHTML = `
+      <img src="${p.img}" alt="${p.name}">
+      <div class="info">
+        <h3>${p.name}</h3>
+        <p>$${p.price}</p>
+        <button onclick="addToCart(${p.id})">Add to Cart</button>
+      </div>
+    `;
+    productGrid.appendChild(div);
+  });
+}
+
+// Initial Load
+loadProducts(products);
+
+// Filter Category
+function filterCategory(cat){
+  document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  if(cat==='all') loadProducts(products);
+  else loadProducts(products.filter(p=>p.category===cat));
+}
+
+// Search Products
+function searchProducts(){
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  loadProducts(products.filter(p=>p.name.toLowerCase().includes(query)));
+}
+
+// Cart Functions
+function addToCart(id){
+  const item = products.find(p=>p.id===id);
+  cart.push(item);
+  renderCart();
+  alert(`${item.name} added to cart!`);
+}
+
+function renderCart(){
+  cartItems.innerHTML='';
+  cart.forEach((item,index)=>{
+    const div = document.createElement('div');
+    div.className='cart-item';
+    div.innerHTML=`${item.name} - $${item.price} <button onclick="removeCart(${index})">x</button>`;
+    cartItems.appendChild(div);
+  });
+  const total = cart.reduce((a,b)=>a+b.price,0);
+  document.getElementById('totalAmount').innerText = total;
+}
+
+function removeCart(index){ cart.splice(index,1); renderCart(); }
+
+// Cart Toggle
+document.getElementById('cartBtn').addEventListener('click',()=>{
+  document.getElementById('cart').classList.toggle('active');
+});
+
+// Scroll to Products
+function scrollToProducts(){ window.scrollTo({top:document.querySelector('.products').offsetTop,behavior:'smooth'}); }
+</script>
+
+</body>
+</html>
